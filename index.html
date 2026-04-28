@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALIBR — Sleep Precision Protocol</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --black: #0A0A0F;
+            --white: #FFFFFF;
+            --gray-100: #F5F5F7;
+            --gray-200: #E8E8ED;
+            --gray-400: #6E6E73;
+            --gray-600: #3D3D42;
+            --indigo: #4F46E5;
+            --indigo-dark: #3730A3;
+            --gold: #C9A96E;
+            --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font);
+            background: var(--white);
+            color: var(--black);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .display-xl { font-size: clamp(44px, 6.5vw, 88px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.03; }
+        .display-lg { font-size: clamp(34px, 5vw, 68px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.06; }
+        .display-md { font-size: clamp(28px, 3.5vw, 50px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+        .display-sm { font-size: clamp(22px, 2.5vw, 34px); font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; }
+        .body-lg { font-size: clamp(17px, 1.5vw, 21px); font-weight: 400; line-height: 1.6; }
+        .body-md { font-size: clamp(15px, 1.2vw, 17px); font-weight: 400; line-height: 1.65; }
+        .caption { font-size: 13px; font-weight: 400; line-height: 1.5; }
+        .eyebrow { font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+
+        .container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+        .container-narrow { max-width: 680px; margin: 0 auto; padding: 0 24px; }
+
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: rgba(255,255,255,0.92);
+            border-bottom: 0.5px solid rgba(0,0,0,0.07);
+            padding: 0 32px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.45s, border-color 0.45s;
+        }
+        .nav-logo { color: var(--black); font-size: 17px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+        .nav-cta {
+            background: var(--indigo); color: var(--white); font-size: 13px; font-weight: 500;
+            padding: 8px 20px; border-radius: 100px; text-decoration: none; transition: opacity 0.2s;
+        }
+        .nav-cta:hover { opacity: 0.82; }
+
+        /* ── HERO – DAY MODE (default) ── */
+        .hero {
+            background: #D6E8F7;
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 120px 24px 90px; position: relative; overflow: hidden;
+            transition: background 0.55s ease;
+        }
+        .hero-glow {
+            position: absolute; top: -10%; left: 50%; transform: translateX(-50%);
+            width: 900px; height: 600px;
+            background: radial-gradient(ellipse at center, rgba(100,160,240,0.18) 0%, transparent 68%);
+            pointer-events: none; transition: background 0.55s;
+        }
+        .hero-glow-gold {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 600px; height: 300px;
+            background: radial-gradient(ellipse at center, rgba(255,220,100,0.10) 0%, transparent 70%);
+            pointer-events: none; transition: background 0.55s;
+        }
+        .hero-eyebrow { color: var(--indigo); margin-bottom: 32px; position: relative; }
+        .hero-headline { color: var(--black); max-width: 860px; margin-bottom: 28px; position: relative; }
+        .hero-headline em { font-style: normal; color: var(--indigo); }
+        .hero-sub { color: rgba(10,10,15,0.55); max-width: 460px; margin: 0 auto 44px; position: relative; }
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: var(--indigo); color: var(--white); font-size: 16px; font-weight: 500;
+            padding: 17px 38px; border-radius: 100px; text-decoration: none;
+            transition: all 0.22s; cursor: pointer; border: none; position: relative;
+        }
+        .btn-primary:hover { background: var(--indigo-dark); transform: translateY(-1px); }
+        .hero-disclaimer { color: rgba(10,10,15,0.3); margin-top: 20px; position: relative; }
+
+        /* ── HERO – NIGHT MODE ── */
+        html.night .hero {
+            background: var(--black);
+        }
+        html.night .hero-glow {
+            background: radial-gradient(ellipse at center, rgba(79,70,229,0.14) 0%, transparent 68%);
+        }
+        html.night .hero-glow-gold {
+            background: radial-gradient(ellipse at center, rgba(201,169,110,0.06) 0%, transparent 70%);
+        }
+        html.night .hero-eyebrow { color: var(--gold); }
+        html.night .hero-headline { color: var(--white); }
+        html.night .hero-headline em { color: var(--gold); }
+        html.night .hero-sub { color: rgba(255,255,255,0.5); }
+        html.night .hero-disclaimer { color: rgba(255,255,255,0.25); }
+
+        .stats-bar { background: var(--gray-100); padding: 44px 24px; border-bottom: 0.5px solid var(--gray-200); }
+        .stats-grid { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; max-width: 860px; margin: 0 auto; }
+        .stat-item { flex: 1; min-width: 160px; text-align: center; padding: 16px 24px; border-right: 0.5px solid var(--gray-200); }
+        .stat-item:last-child { border-right: none; }
+        .stat-number { font-size: 40px; font-weight: 600; letter-spacing: -0.03em; color: var(--black); line-height: 1; }
+        .stat-gold { color: var(--gold); }
+        .stat-label { font-size: 13px; color: var(--gray-400); margin-top: 6px; }
+
+        .section-light { padding: 108px 24px; background: var(--white); }
+        .section-dark  { padding: 108px 24px; background: #EAF3FB; transition: background 0.45s; }
+        .section-gray  { padding: 108px 24px; background: var(--gray-100); }
+        .section-dark-heading { color: var(--black); }
+        .section-center { text-align: center; }
+        .section-eyebrow { margin-bottom: 22px; }
+        .eye-muted { color: var(--gray-400); }
+        .eye-gold  { color: var(--gold); }
+        .section-sub { color: var(--gray-400); max-width: 520px; margin: 0 auto 60px; }
+        .section-sub-dark { color: var(--gray-600); max-width: 520px; margin: 0 auto 60px; }
+
+        .types-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+            background: var(--gray-200); border: 0.5px solid var(--gray-200);
+            border-radius: 20px; overflow: hidden; max-width: 900px; margin: 0 auto 52px;
+        }
+        .type-card { background: var(--white); padding: 36px 30px; transition: background 0.18s; }
+        .type-card:hover { background: var(--gray-100); }
+        .type-number { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; color: var(--indigo); margin-bottom: 14px; }
+        .type-name { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 10px; color: var(--black); }
+        .type-desc { font-size: 14px; color: var(--gray-400); line-height: 1.6; }
+
+        .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; max-width: 880px; margin: 0 auto; }
+        .step { text-align: center; }
+        .step-icon {
+            width: 68px; height: 68px; border-radius: 50%;
+            background: rgba(79,70,229,0.1); border: 0.5px solid rgba(79,70,229,0.28);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 26px; font-size: 26px;
+        }
+        .step-num   { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; color: var(--indigo); margin-bottom: 12px; }
+        .step-title { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 12px; color: var(--black); }
+        .step-desc  { font-size: 15px; color: var(--gray-400); line-height: 1.65; }
+
+        .product-split { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; max-width: 960px; margin: 0 auto; }
+        .product-visual { background: var(--gray-100); border-radius: 28px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .product-mock { width: 82%; padding: 32px 28px; background: var(--black); border-radius: 20px; }
+        .product-mock-label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 6px; }
+        .product-mock-title { font-size: 20px; font-weight: 600; color: var(--white); letter-spacing: -0.02em; margin-bottom: 4px; }
+        .product-mock-sub { font-size: 12px; color: rgba(255,255,255,0.35); margin-bottom: 20px; line-height: 1.4; }
+        .product-items { display: flex; flex-direction: column; gap: 8px; }
+        .product-item { background: rgba(255,255,255,0.055); border-radius: 10px; padding: 11px 14px; display: flex; align-items: center; gap: 10px; }
+        .product-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+        .product-item-text { font-size: 13px; color: rgba(255,255,255,0.68); }
+        .product-badge { margin-top: 16px; border: 0.5px solid rgba(201,169,110,0.3); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: rgba(255,255,255,0.3); text-align: center; }
+        .product-kicker { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--indigo); margin-bottom: 20px; }
+        .product-headline { font-size: 44px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.08; margin-bottom: 22px; color: var(--black); }
+        .product-desc { font-size: 17px; color: var(--gray-400); line-height: 1.7; margin-bottom: 36px; }
+        .feature-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+        .feature-item { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; color: var(--gray-600); line-height: 1.55; }
+        .feature-check { color: var(--indigo); font-weight: 600; flex-shrink: 0; margin-top: 1px; }
+
+        .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 960px; margin: 0 auto; }
+        .testimonial-card { background: var(--white); border: 0.5px solid var(--gray-200); border-radius: 20px; padding: 30px 28px; }
+        .t-stars  { color: var(--gold); font-size: 13px; letter-spacing: 3px; margin-bottom: 18px; }
+        .t-text   { font-size: 15px; line-height: 1.7; color: var(--black); margin-bottom: 22px; font-style: italic; }
+        .t-author { font-size: 14px; font-weight: 500; color: var(--black); }
+        .t-role   { font-size: 12px; color: var(--gray-400); margin-top: 3px; }
+
+        .pricing-card {
+            max-width: 540px; margin: 0 auto; background: var(--black);
+            border-radius: 28px; padding: 56px 52px; text-align: center;
+            border: 0.5px solid rgba(201,169,110,0.22);
+        }
+        .pricing-kicker  { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
+        .pricing-price   { font-size: 80px; font-weight: 600; letter-spacing: -0.04em; color: var(--white); line-height: 1; }
+        .pricing-period  { font-size: 18px; color: rgba(255,255,255,0.35); margin-bottom: 8px; }
+        .pricing-sub     { font-size: 13px; color: rgba(255,255,255,0.25); margin-bottom: 36px; }
+        .pricing-divider { height: 0.5px; background: rgba(255,255,255,0.08); margin: 0 0 32px; }
+        .pricing-features { display: flex; flex-direction: column; gap: 15px; text-align: left; margin-bottom: 38px; }
+        .pricing-feat { display: flex; align-items: center; gap: 13px; font-size: 15px; color: rgba(255,255,255,0.72); }
+        .feat-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+        .btn-white {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            background: var(--white); color: var(--black); font-size: 16px; font-weight: 500;
+            padding: 17px 36px; border-radius: 100px; text-decoration: none; transition: all 0.2s; width: 100%;
+        }
+        .btn-white:hover { background: var(--gray-100); }
+        .pricing-urgency { font-size: 13px; color: rgba(255,255,255,0.28); margin-top: 22px; }
+
+        .faq-list { max-width: 640px; margin: 0 auto; }
+        .faq-item { border-bottom: 0.5px solid var(--gray-200); padding: 26px 0; cursor: pointer; }
+        .faq-q    { font-size: 17px; font-weight: 500; color: var(--black); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+        .faq-icon { color: var(--gray-400); font-size: 22px; flex-shrink: 0; transition: transform 0.2s; line-height: 1; }
+        .faq-a    { font-size: 15px; color: var(--gray-400); line-height: 1.68; margin-top: 16px; display: none; }
+        .faq-item.open .faq-a    { display: block; }
+        .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+        .final-cta { background: #C8DDF2; padding: 128px 24px; text-align: center; transition: background 0.45s; }
+        .final-headline { color: var(--black); max-width: 720px; margin: 0 auto 24px; }
+        .final-sub { color: rgba(10,10,15,0.52); max-width: 420px; margin: 0 auto 48px; }
+        .final-cta-caption { color: rgba(10,10,15,0.32); margin-top: 22px; font-size: 13px; }
+
+        footer { background: #EEF5FB; border-top: 0.5px solid rgba(0,0,0,0.07); padding: 36px 24px; text-align: center; transition: background 0.45s, border-color 0.45s; }
+        .footer-text { font-size: 12px; color: var(--gray-400); line-height: 1.7; max-width: 720px; margin: 0 auto; }
+
+        @media (max-width: 768px) {
+            .types-grid { grid-template-columns: 1fr 1fr; }
+            .steps-grid { grid-template-columns: 1fr; gap: 36px; }
+            .product-split { grid-template-columns: 1fr; gap: 44px; }
+            .testimonials-grid { grid-template-columns: 1fr; }
+            .pricing-card { padding: 40px 28px; }
+            nav { padding: 0 20px; }
+        }
+        @media (max-width: 500px) {
+            .types-grid { grid-template-columns: 1fr; }
+            .stats-grid { flex-direction: column; }
+            .stat-item { border-right: none; border-bottom: 0.5px solid var(--gray-200); min-width: unset; }
+            .stat-item:last-child { border-bottom: none; }
+        }
+
+        /* THEME TOGGLE */
+        #theme-toggle {
+            position: fixed; bottom: 28px; right: 28px; z-index: 999;
+            width: 52px; height: 52px; border-radius: 50%;
+            background: rgba(10,10,15,0.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 0.5px solid rgba(255,255,255,0.14); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: border-color 0.25s, transform 0.2s, background 0.3s; outline: none;
+        }
+        #theme-toggle:hover { border-color: rgba(201,169,110,0.55); transform: scale(1.07); }
+        #theme-toggle svg { transition: opacity 0.2s, transform 0.3s; }
+        #theme-toggle .icon-moon { opacity: 1; position: absolute; }
+        #theme-toggle .icon-sun  { opacity: 0; position: absolute; transform: rotate(45deg); }
+        html.night #theme-toggle .icon-moon { opacity: 0; transform: rotate(-45deg); }
+        html.night #theme-toggle .icon-sun  { opacity: 1; transform: rotate(0deg); }
+        html.night #theme-toggle { background: rgba(240,240,248,0.88); border-color: rgba(0,0,0,0.1); }
+        html.night #theme-toggle:hover { border-color: var(--gold); }
+
+        /* NIGHT MODE */
+        html.night body { background: var(--black); }
+
+        /* Nav – night */
+        html.night nav { background: rgba(10,10,15,0.88); border-bottom-color: rgba(255,255,255,0.07); }
+        html.night .nav-logo { color: var(--white); }
+
+        /* Section-dark (How it works) – night */
+        html.night .section-dark { background: var(--black); }
+        html.night .section-dark-heading { color: var(--white); }
+        html.night .step-title { color: var(--white); }
+        html.night .step-desc  { color: rgba(255,255,255,0.46); }
+        html.night .section-sub-dark { color: rgba(255,255,255,0.45); }
+
+        /* Final CTA – night */
+        html.night .final-cta { background: var(--black); }
+        html.night .final-headline { color: var(--white); }
+        html.night .final-sub { color: rgba(255,255,255,0.42); }
+        html.night .final-cta-caption { color: rgba(255,255,255,0.22); }
+
+        /* Footer – night */
+        html.night footer { background: var(--black); border-top-color: rgba(255,255,255,0.07); }
+        html.night .footer-text { color: rgba(255,255,255,0.22); }
+
+        html.night .stats-bar { background: #0F0F15; border-color: rgba(255,255,255,0.06); }
+        html.night .stat-number { color: var(--white); }
+        html.night .stat-label  { color: rgba(255,255,255,0.38); }
+        html.night .stat-item   { border-color: rgba(255,255,255,0.07); }
+        html.night .section-light { background: var(--black); }
+        html.night .section-gray  { background: #0F0F15; }
+        html.night .section-light h2,
+        html.night .section-gray  h2,
+        html.night .section-light h1 { color: var(--white); }
+        html.night .section-sub  { color: rgba(255,255,255,0.4); }
+        html.night .eye-muted    { color: rgba(255,255,255,0.3); }
+        html.night .types-grid   { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.05); }
+        html.night .type-card       { background: #0F0F15; }
+        html.night .type-card:hover { background: #16161F; }
+        html.night .type-name  { color: var(--white); }
+        html.night .type-desc  { color: rgba(255,255,255,0.42); }
+        html.night .product-visual   { background: #0F0F15; }
+        html.night .product-headline { color: var(--white); }
+        html.night .product-desc     { color: rgba(255,255,255,0.45); }
+        html.night .feature-item     { color: rgba(255,255,255,0.6); }
+        html.night .feature-check    { color: var(--indigo); }
+        html.night .testimonial-card { background: #0F0F15; border-color: rgba(255,255,255,0.07); }
+        html.night .t-text   { color: rgba(255,255,255,0.85); }
+        html.night .t-author { color: var(--white); }
+        html.night .t-role   { color: rgba(255,255,255,0.38); }
+        html.night .faq-item  { border-color: rgba(255,255,255,0.08); }
+        html.night .faq-q     { color: var(--white); }
+        html.night .faq-a     { color: rgba(255,255,255,0.45); }
+        html.night .faq-icon  { color: rgba(255,255,255,0.38); }
+        html.night .section-light .display-sm { color: var(--white); }
+        html.night .pricing-card { border-color: rgba(201,169,110,0.28); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <span class="nav-logo">CALIBR</span>
+    <a href="#offer" class="nav-cta">Start your diagnosis →</a>
+</nav>
+
+<section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-glow-gold"></div>
+    <canvas id="star-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
+    <p class="eyebrow hero-eyebrow">Sleep Precision Protocol</p>
+    <h1 class="display-xl hero-headline">
+        Generic sleep supplements<br>
+        treat everyone the same.<br>
+        <em>Sleep doesn't work that way.</em>
+    </h1>
+    <p class="body-lg hero-sub">
+        6 sleep failure types. One is yours.<br>CALIBR finds it — and delivers the protocol designed for it.
+    </p>
+    <a href="#diagnosis" class="btn-primary">Start your diagnosis &nbsp;→</a>
+    <p class="caption hero-disclaimer">2-minute diagnostic · Free · No commitment required</p>
+</section>
+
+<div class="stats-bar">
+    <div class="stats-grid">
+        <div class="stat-item">
+            <div class="stat-number">6</div>
+            <div class="stat-label">Distinct sleep failure types</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number stat-gold">73%</div>
+            <div class="stat-label">Report improvement within 14 days*</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">8</div>
+            <div class="stat-label">Questions to your protocol</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">3</div>
+            <div class="stat-label">Formulations matched to your type</div>
+        </div>
+    </div>
+</div>
+
+<section class="section-light section-center" id="diagnosis">
+    <div class="container">
+        <p class="eyebrow section-eyebrow eye-muted">The science behind CALIBR</p>
+        <h2 class="display-md" style="margin-bottom: 20px;">
+            Your sleep fails for a specific reason.<br>There are exactly six.
+        </h2>
+        <p class="body-md section-sub">
+            Generic supplements treat all six the same way.<br>That's why they don't work for you.
+        </p>
+        <div class="types-grid">
+            <div class="type-card">
+                <div class="type-number">TYPE 01</div>
+                <div class="type-name">Onset Failure</div>
+                <div class="type-desc">You lie awake for 30–60 minutes. Your mind won't quiet. The problem is cortisol timing — not melatonin deficiency.</div>
+            </div>
+            <div class="type-card">
+                <div class="type-number">TYPE 02</div>
+                <div class="type-name">Maintenance Failure</div>
+                <div class="type-desc">You fall asleep easily but wake at 2–4am. Blood sugar instability or stress hormones — not a disorder.</div>
+            </div>
+            <div class="type-card">
+                <div class="type-number">TYPE 03</div>
+                <div class="type-name">Early Waking</div>
+                <div class="type-desc">You wake before your alarm, unable to return to sleep. Circadian phase advance — your body clock runs ahead.</div>
+            </div>
+            <div class="type-card">
+                <div class="type-number">TYPE 04</div>
+                <div class="type-name">Cortisol-Driven</div>
+                <div class="type-desc">Light, restless sleep with vivid dreams. Elevated evening cortisol keeps your nervous system alert all night.</div>
+            </div>
+            <div class="type-card">
+                <div class="type-number">TYPE 05</div>
+                <div class="type-name">Circadian Drift</div>
+                <div class="type-desc">Your optimal sleep window shifts constantly. Social jetlag and light exposure misalign your internal clock.</div>
+            </div>
+            <div class="type-card">
+                <div class="type-number">TYPE 06</div>
+                <div class="type-name">Recovery Deficit</div>
+                <div class="type-desc">You sleep 7–8 hours but wake exhausted. Deep sleep is insufficient. Recovery requires more than duration.</div>
+            </div>
+        </div>
+        <a href="#offer" class="btn-primary">Find your type in 2 minutes →</a>
+    </div>
+</section>
+
+<section class="section-dark section-center">
+    <div class="container">
+        <p class="eyebrow section-eyebrow eye-gold">How CALIBR works</p>
+        <h2 class="display-md section-dark-heading" style="margin-bottom: 20px;">Three steps.<br>No guesswork.</h2>
+        <p class="body-md section-sub-dark">From diagnosis to your door in under a week.</p>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-icon">◎</div>
+                <div class="step-num">STEP 01</div>
+                <div class="step-title">Diagnose your type</div>
+                <div class="step-desc">8 questions map your exact sleep failure pattern. 2 minutes. No wearable required.</div>
+            </div>
+            <div class="step">
+                <div class="step-icon">⬡</div>
+                <div class="step-num">STEP 02</div>
+                <div class="step-title">Receive your protocol</div>
+                <div class="step-desc">Three formulations built for your type — not a universal blend. Monthly. Yours alone.</div>
+            </div>
+            <div class="step">
+                <div class="step-icon">◈</div>
+                <div class="step-num">STEP 03</div>
+                <div class="step-title">Sleep differently</div>
+                <div class="step-desc">Follow the protocol. Your formulation adjusts every 90 days based on your outcomes.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-light">
+    <div class="container">
+        <div class="product-split">
+            <div class="product-visual">
+                <div class="product-mock">
+                    <div class="product-mock-label">Protocol Box</div>
+                    <div class="product-mock-title">CALIBR Protocol</div>
+                    <div class="product-mock-sub">Formulated for Type 02 — Maintenance Failure</div>
+                    <div class="product-items">
+                        <div class="product-item"><div class="product-dot"></div><div class="product-item-text">Evening Formula — cortisol regulation</div></div>
+                        <div class="product-item"><div class="product-dot"></div><div class="product-item-text">Night Powder — deep sleep support</div></div>
+                        <div class="product-item"><div class="product-dot"></div><div class="product-item-text">Morning Reset — cortisol awakening</div></div>
+                        <div class="product-item"><div class="product-dot"></div><div class="product-item-text">Protocol Card — your 30-day system</div></div>
+                    </div>
+                    <div class="product-badge">Reformulated every 90 days based on results</div>
+                </div>
+            </div>
+            <div class="product-details">
+                <div class="product-kicker">The Protocol Box</div>
+                <div class="product-headline">Not supplements.<br>A system.</div>
+                <div class="product-desc">Each CALIBR box contains three formulations that work together for your specific failure type. Different types require different compounds, different timing, different doses.</div>
+                <ul class="feature-list">
+                    <li class="feature-item"><span class="feature-check">✓</span> Formulated for your diagnosed type — not a universal blend</li>
+                    <li class="feature-item"><span class="feature-check">✓</span> Reformulated every 90 days based on your outcomes</li>
+                    <li class="feature-item"><span class="feature-check">✓</span> Clinically dosed ingredients — no proprietary blend hiding</li>
+                    <li class="feature-item"><span class="feature-check">✓</span> Protocol card with exact timing — not vague "take before bed"</li>
+                    <li class="feature-item"><span class="feature-check">✓</span> Ships monthly. Cancel anytime.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-gray section-center">
+    <div class="container">
+        <p class="eyebrow section-eyebrow eye-muted">Early results</p>
+        <h2 class="display-sm" style="margin-bottom: 52px;">What happens when the protocol<br>matches the problem.</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="t-stars">★★★★★</div>
+                <div class="t-text">"I finally understood why I was waking at 3am every night. It wasn't stress. It was blood sugar. The Maintenance Protocol fixed it in 11 days."</div>
+                <div class="t-author">Marcus L.</div>
+                <div class="t-role">Founder, Berlin · Type 02</div>
+            </div>
+            <div class="testimonial-card">
+                <div class="t-stars">★★★★★</div>
+                <div class="t-text">"I've tried every magnesium product on the market. None of them worked because I had the wrong problem. CALIBR identified Cortisol-Driven immediately."</div>
+                <div class="t-author">Sophie K.</div>
+                <div class="t-role">Executive Coach, Zürich · Type 04</div>
+            </div>
+            <div class="testimonial-card">
+                <div class="t-stars">★★★★★</div>
+                <div class="t-text">"Two minutes to realize I have a Circadian Drift pattern. One month of the protocol to fix what three years of sleep hygiene tips couldn't."</div>
+                <div class="t-author">Daniel R.</div>
+                <div class="t-role">Product Lead, Amsterdam · Type 05</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-light section-center" id="offer">
+    <div class="container-narrow">
+        <p class="eyebrow section-eyebrow eye-muted" style="margin-bottom: 20px;">Founding Protocol</p>
+        <h2 class="display-md" style="margin-bottom: 52px;">One offer.<br>No tiers. No confusion.</h2>
+        <div class="pricing-card">
+            <div class="pricing-kicker">Founding Member Rate</div>
+            <div class="pricing-price">$89</div>
+            <div class="pricing-period">/ month</div>
+            <div class="pricing-sub">3-month minimum · Cancel after that, anytime</div>
+            <div class="pricing-divider"></div>
+            <div class="pricing-features">
+                <div class="pricing-feat"><span class="feat-dot"></span>Personalized sleep type diagnosis (2 min)</div>
+                <div class="pricing-feat"><span class="feat-dot"></span>3-formulation Protocol Box matched to your type</div>
+                <div class="pricing-feat"><span class="feat-dot"></span>Protocol card with exact timing and dosing</div>
+                <div class="pricing-feat"><span class="feat-dot"></span>90-day formulation review and adjustment</div>
+                <div class="pricing-feat"><span class="feat-dot"></span>Free phenotype retest at month 3</div>
+                <div class="pricing-feat"><span class="feat-dot"></span>30-day full refund if sleep doesn't improve</div>
+            </div>
+            <a href="#" class="btn-white">Start your diagnosis →</a>
+            <p class="pricing-urgency">247 of 300 founding spots claimed.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section-light">
+    <div class="container-narrow">
+        <h2 class="display-sm section-center" style="margin-bottom: 52px;">Common questions.</h2>
+        <div class="faq-list">
+            <div class="faq-item" onclick="this.classList.toggle('open')">
+                <div class="faq-q">How accurate is the 8-question diagnostic?<span class="faq-icon">+</span></div>
+                <div class="faq-a">The diagnostic maps your responses to six evidence-based sleep failure phenotypes. It's not a medical diagnosis — it's a precision protocol tool. At month 3, your formulation is reviewed based on actual outcomes. If the initial type was wrong, it's corrected at no charge.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('open')">
+                <div class="faq-q">What if I have more than one sleep problem?<span class="faq-icon">+</span></div>
+                <div class="faq-a">Most people present with a primary and secondary type. The diagnostic identifies your dominant failure pattern first. Once that's addressed, the 90-day review identifies whether a secondary protocol adjustment is needed.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('open')">
+                <div class="faq-q">How is this different from Beam, Momentous, or standard magnesium?<span class="faq-icon">+</span></div>
+                <div class="faq-a">Those products are formulated for an average person with an average sleep problem. CALIBR is formulated for your specific failure type. Type 01 and Type 02 require completely different compounds, doses, and timing. A generic product addresses neither correctly.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('open')">
+                <div class="faq-q">What does the 30-day refund guarantee cover?<span class="faq-icon">+</span></div>
+                <div class="faq-a">If you follow the protocol for 30 days and report no measurable improvement in your primary sleep complaint, we refund your first month in full. The only condition is following the protocol as prescribed on your protocol card.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="final-cta">
+    <p class="eyebrow" style="color: var(--gold); margin-bottom: 28px;">Stop treating the wrong problem</p>
+    <h2 class="display-lg final-headline">Your sleep type is specific.<br>Your fix should be too.</h2>
+    <p class="body-lg final-sub">2 minutes to find your type.<br>30 days to prove it works.</p>
+    <a href="#offer" class="btn-primary" style="font-size: 17px; padding: 18px 46px;">Start your diagnosis →</a>
+    <p class="caption final-cta-caption">Free diagnosis · $89/month if you proceed · Cancel anytime</p>
+</div>
+
+<footer>
+    <p class="footer-text">
+        © 2026 CALIBR. All rights reserved. &nbsp;·&nbsp;
+        *73% figure based on ingredient-level clinical literature. Individual results vary. These statements have not been evaluated by the FDA. CALIBR products are not intended to diagnose, treat, cure, or prevent any disease.
+    </p>
+</footer>
+
+<button id="theme-toggle" aria-label="Tag / Nacht Modus umschalten">
+    <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+    <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    </svg>
+</button>
+
+<script>
+    const btn = document.getElementById('theme-toggle');
+    const html = document.documentElement;
+    if (localStorage.getItem('calibr-theme') === 'night') html.classList.add('night');
+    btn.addEventListener('click', function() {
+        html.classList.toggle('night');
+        localStorage.setItem('calibr-theme', html.classList.contains('night') ? 'night' : 'day');
+    });
+
+    /* ── HERO CANVAS: DAY (clouds) / NIGHT (stars) ── */
+    (function() {
+        const canvas = document.getElementById('star-canvas');
+        const ctx    = canvas.getContext('2d');
+        const html   = document.documentElement;
+
+        /* ── shared state ── */
+        let frame   = 0;
+        let stars   = [];
+        let clouds  = [];
+        let rafId   = null;
+        let isNight = html.classList.contains('night');
+
+        /* ── resize ── */
+        function resize() {
+            canvas.width  = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            initStars();
+            initClouds();
+        }
+
+        /* ── STARS ── */
+        function initStars() {
+            stars = [];
+            const count = Math.floor((canvas.width * canvas.height) / 3200);
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x:           Math.random() * canvas.width,
+                    y:           Math.random() * canvas.height,
+                    r:           Math.random() * 1.1 + 0.2,
+                    baseOpacity: Math.random() * 0.55 + 0.15,
+                    speed:       Math.random() * 0.006 + 0.002,
+                    offset:      Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function drawStars(alpha) {
+            alpha = (alpha === undefined) ? 1 : alpha;
+            stars.forEach(function(s) {
+                const opacity = Math.max(0, (s.baseOpacity + Math.sin(frame * s.speed + s.offset) * 0.22) * alpha);
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,' + opacity + ')';
+                ctx.fill();
+            });
+        }
+
+        /* ── CLOUDS ── */
+        function makeCloud(fromRight) {
+            const h = canvas.height;
+            const tier = Math.random();           /* 0-1: top of sky → lower */
+            const y    = h * (0.08 + tier * 0.55);
+            const w    = 90 + Math.random() * 140;
+            const ht   = 28 + Math.random() * 36;
+            const sp   = (0.12 + Math.random() * 0.22) * (tier < 0.35 ? 0.55 : 1); /* high clouds drift slower */
+            const op   = 0.55 + Math.random() * 0.35;
+            return {
+                x:  fromRight ? canvas.width + w : Math.random() * canvas.width,
+                y:  y,
+                w:  w,
+                ht: ht,
+                sp: sp,
+                op: op,
+                puff: Math.random() * 0.7 + 0.4  /* puffiness factor */
+            };
+        }
+
+        function initClouds() {
+            clouds = [];
+            const count = Math.max(6, Math.floor(canvas.width / 160));
+            for (let i = 0; i < count; i++) clouds.push(makeCloud(false));
+        }
+
+        function drawCloud(c, alpha) {
+            ctx.save();
+            ctx.globalAlpha = c.op * alpha;
+            const cx = c.x, cy = c.y, w = c.w, h = c.ht;
+
+            /* white-to-slightly-grey gradient for depth */
+            const grad = ctx.createRadialGradient(cx, cy - h * 0.1, h * 0.1, cx, cy, w * 0.5);
+            grad.addColorStop(0,   'rgba(255,255,255,1)');
+            grad.addColorStop(0.6, 'rgba(235,242,255,0.9)');
+            grad.addColorStop(1,   'rgba(200,220,250,0)');
+            ctx.fillStyle = grad;
+
+            /* main ellipse body */
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, w * 0.5, h * 0.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            /* left puff */
+            ctx.beginPath();
+            ctx.ellipse(cx - w * 0.26, cy + h * 0.05, w * 0.28 * c.puff, h * 0.35 * c.puff, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            /* right puff */
+            ctx.beginPath();
+            ctx.ellipse(cx + w * 0.24, cy + h * 0.04, w * 0.30 * c.puff, h * 0.38 * c.puff, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            /* top centre puff */
+            ctx.beginPath();
+            ctx.ellipse(cx + w * 0.04, cy - h * 0.18, w * 0.22 * c.puff, h * 0.38 * c.puff, -0.15, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawClouds(alpha) {
+            clouds.forEach(function(c) {
+                c.x -= c.sp;
+                if (c.x < -c.w * 0.6) {
+                    /* recycle off-screen cloud */
+                    const fresh = makeCloud(true);
+                    c.x  = fresh.x;
+                    c.y  = fresh.y;
+                    c.w  = fresh.w;
+                    c.ht = fresh.ht;
+                    c.sp = fresh.sp;
+                    c.op = fresh.op;
+                    c.puff = fresh.puff;
+                }
+                drawCloud(c, alpha);
+            });
+        }
+
+        /* ── TRANSITION STATE ── */
+        let transitionProgress = isNight ? 1 : 0; /* 0=day, 1=night */
+        let transitionTarget   = transitionProgress;
+        const TRANSITION_SPEED = 0.022;
+
+        /* ── MAIN LOOP ── */
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            frame++;
+
+            /* ease transition */
+            if (transitionProgress < transitionTarget) {
+                transitionProgress = Math.min(transitionTarget, transitionProgress + TRANSITION_SPEED);
+            } else if (transitionProgress > transitionTarget) {
+                transitionProgress = Math.max(transitionTarget, transitionProgress - TRANSITION_SPEED);
+            }
+
+            const t = transitionProgress;  /* 0=fully day, 1=fully night */
+
+            if (t < 1) drawClouds(1 - t);  /* clouds fade out as night approaches */
+            if (t > 0) drawStars(t);        /* stars fade in as night approaches   */
+
+            rafId = requestAnimationFrame(draw);
+        }
+
+        /* ── TOGGLE LISTENER ── */
+        document.getElementById('theme-toggle').addEventListener('click', function() {
+            isNight = html.classList.contains('night');
+            transitionTarget = isNight ? 1 : 0;
+        });
+
+        /* ── INIT ── */
+        resize();
+        draw();
+        window.addEventListener('resize', function() { resize(); });
+    })();
+
+    /* ── COUNTER ANIMATION ── */
+    (function() {
+        function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+        function animateCounter(el, target, suffix, duration) {
+            const start = performance.now();
+            function tick(now) {
+                const t   = Math.min((now - start) / duration, 1);
+                const val = Math.round(easeOut(t) * target);
+                el.textContent = val + suffix;
+                if (t < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        const statDefs = [
+            { index: 1, target: 6,  suffix: ''  },
+            { index: 2, target: 73, suffix: '%' },
+            { index: 3, target: 8,  suffix: ''  },
+            { index: 4, target: 3,  suffix: ''  }
+        ];
+
+        const bar = document.querySelector('.stats-bar');
+        let animated = false;
+
+        new IntersectionObserver(function(entries) {
+            if (entries[0].isIntersecting && !animated) {
+                animated = true;
+                statDefs.forEach(function(s, i) {
+                    const el = document.querySelector('.stat-item:nth-child(' + s.index + ') .stat-number');
+                    if (el) setTimeout(function() { animateCounter(el, s.target, s.suffix, 1500); }, i * 150);
+                });
+            }
+        }, { threshold: 0.4 }).observe(bar);
+    })();
+</script>
+
+</body>
+</html>
